@@ -824,7 +824,7 @@ $('bj').onclick=()=>enterSrv($('ck').value,false);
    const res=await fetch(u.href,{cache:'no-store',credentials:'same-origin'});
    if(!res.ok)throw new Error('update check failed');
    const html=await res.text();
-   const found=html.match(/<meta\\s+name=["']fc-build["']\\s+content=["']([^"']+)["']/i);
+   const found=html.match(/<meta\s+name=["']fc-build["']\s+content=["']([^"']+)["']/i);
    if(!found||!found[1]||found[1]===local){candidate='';confirmations=0;return}
    if(candidate===found[1])confirmations++;else{candidate=found[1];confirmations=1}
    if(confirmations>=2){
