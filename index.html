@@ -460,8 +460,8 @@ function hostNeed(q){hq=q;guestRTC(q);if(q.vn&&!vid&&!rmt){if(!wt)wt=Date.now();
  const close=document.createElement('button');close.type='button';close.textContent='✕';close.setAttribute('aria-label','إغلاق');close.style.cssText='position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;z-index:2;background:#171717dd;color:white;border:1px solid #aaa;border-radius:9px;padding:9px 13px;font-size:18px';
  layer.appendChild(close);document.body.appendChild(layer);
  let active=null,parent=null,next=null,oldStyle='',oldControls=false;
- function source(){return rmv&&rmv.srcObject&&rmv.readyState>=2?rmv:(vid&&vid.src&&vid.readyState>=1?vid:null)}
- function hide(){if(!active)return;try{if(parent){if(next&&next.parentNode===parent)parent.insertBefore(active,next);else parent.appendChild(active)}active.style.cssText=oldStyle;active.controls=oldControls;}catch(_){}active=null;parent=null;next=null;layer.style.display='none';if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});}
+ function source(){return rmv&&rmv.srcObject&&(rmv.readyState>=1||rmv.videoWidth>0)?rmv:(vid&&vid.src&&vid.readyState>=1?vid:null)}
+ function hide(){if(!active)return;try{if(parent){if(next&&next.parentNode===parent)parent.insertBefore(active,next);else parent.appendChild(active)}else document.body.appendChild(active);active.style.cssText=oldStyle;active.controls=oldControls;}catch(_){}active=null;parent=null;next=null;layer.style.display='none';if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});}
  function showFilm(){const src=source();if(!src){toast('حمّل الفيلم واستنى لحد ما يظهر على الشاشة الأول');return}
  try{
   active=src;parent=src.parentNode;next=src.nextSibling;oldStyle=src.style.cssText;oldControls=src.controls;
