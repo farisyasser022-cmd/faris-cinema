@@ -38,15 +38,53 @@ label.r{display:flex;flex-direction:column;width:100%;font-size:15px;gap:6px;ali
 <div id="mn">
 <div class="sc on" id="s-name"><h1>🎬 Faris Cinema</h1><p>اكتب اسمك عشان تدخل. الاسم لازم يكون مش مستخدم.</p><input type="text" id="nm" maxlength="14" placeholder="اسمك" autocomplete="off"><button class="bt" id="nb">دخول</button><div class="mg" id="nmm"></div></div>
 <div class="sc" id="s-main"><h1>🎬 Faris Cinema</h1><div id="who"></div><button class="bt" id="bp">▶ Play</button><button class="bt g" id="bs">⚙️ Settings</button><button class="bt g" id="bh">🎮 التحكم</button><button class="bt g" id="bo">تغيير الاسم</button></div>
-<div class="sc" id="s-play"><h2>🌐 السيرفرات العامة</h2><div id="sl"></div><input type="text" id="ck" maxlength="8" placeholder="كود سيرفر خاص" dir="ltr" autocomplete="off"><button class="bt g" id="bj">ادخل بالكود</button><h2>➕ اعمل سيرفر</h2><input type="text" id="sn" maxlength="20" placeholder="اسم السيرفر"><select id="sv"><option value="1">عام (يظهر للكل)</option><option value="0">خاص (بالكود بس)</option></select><button class="bt" id="bc">اعمل السيرفر وادخل</button><button class="bt g" id="b1">العب لوحدك</button><button class="bt g" data-go="s-main">رجوع</button><div class="mg" id="pm"></div></div>
+<div class="sc" id="s-play"><h2>🌐 السيرفرات العامة</h2><button class="bt g" id="refreshRooms">🔄 تحديث قائمة الغرف</button><div id="sl"></div><input type="text" id="ck" maxlength="8" placeholder="كود سيرفر خاص" dir="ltr" autocomplete="off"><button class="bt g" id="bj">ادخل بالكود</button><h2>➕ اعمل سيرفر</h2><input type="text" id="sn" maxlength="20" placeholder="اسم السيرفر"><select id="sv"><option value="1">عام (يظهر للكل)</option><option value="0">خاص (بالكود بس)</option></select><button class="bt" id="bc">اعمل السيرفر وادخل</button><button class="bt g" id="b1">العب لوحدك</button><button class="bt g" data-go="s-main">رجوع</button><div class="mg" id="pm"></div></div>
 <div class="sc" id="s-set"><h2>⚙️ Settings</h2><label class="r">🔊 الصوت<input type="range" id="rv" min="0" max="100"></label><label class="r">🎯 حساسية الحركة<input type="range" id="rs2" min="30" max="200"></label><label class="r">🖼️ الجودة<select id="rq"><option value="lo">منخفضة (أسرع)</option><option value="md">متوسطة</option><option value="hi">عالية (ظلال وتفاصيل)</option></select></label><button class="bt" id="sb">رجوع</button></div>
 <div class="sc" id="s-help"><h2>🎮 التحكم</h2><p>الموبايل (بالعرض): عصا الحركة شمال، اسحب باليمين للنظر، زر «تفاعل» و«كُل».<br>الكمبيوتر: WASD للحركة، الماوس للنظر، E للتفاعل، F للأكل.<br>صاحب السيرفر هو اللي بيشغّل الفيلم ويحمّله، والكل بيشوفه.</p><button class="bt" id="hb">رجوع</button></div>
-<div class="sc" id="s-net"><h2>🎮 اللعب مع صاحبك</h2><p>اللعبة دي بتوصّل الأجهزة ببعض مباشرة. هتبعتوا لبعض كود مرة أو اتنين على واتساب.</p><button class="bt" id="nh">🏠 اعمل غرفة (انت المضيف)</button><button class="bt g" id="ng">🔑 ادخل غرفة صاحبي</button><button class="bt g" id="ns">🎮 العب لوحدك</button><button class="bt g" id="nb2">رجوع</button></div>
+<div class="sc" id="s-net"><h2>🎮 اللعب أونلاين</h2><p>ادخل سيرفر عام والعب مع ناس أونلاين، أو اعمل غرفة عامة تظهر في قائمة السيرفرات. مش محتاج تبادل أكواد.</p><button class="bt" id="nh">🏠 اعمل غرفة عامة وابدأ</button><button class="bt g" id="ng">🌐 تصفح السيرفرات العامة</button><button class="bt g" id="ns">🎮 العب لوحدك</button><button class="bt g" id="nb2">رجوع</button></div>
 <div class="sc" id="s-host"><h2>🏠 غرفتك</h2><textarea id="ho" readonly placeholder="كودك هيظهر هنا"></textarea><button class="bt g" id="hc">📋 انسخ الكود</button><textarea id="ha" placeholder="الصق كود الرد من صاحبك هنا"></textarea><button class="bt" id="hx">اتصل</button><div class="mg" id="hs"></div><button class="bt g" id="hb2">رجوع</button></div>
 <div class="sc" id="s-guest"><h2>🔑 ادخل غرفة</h2><textarea id="gi" placeholder="الصق كود المضيف هنا"></textarea><button class="bt" id="gx">ولّد كود الرد</button><textarea id="go" readonly placeholder="كود الرد هيظهر هنا"></textarea><button class="bt g" id="gc">📋 انسخ كود الرد</button><div class="mg" id="gs"></div><button class="bt g" id="gb2">رجوع</button></div>
 <div class="sc" id="s-pause"><h2>⏸ القائمة</h2><div class="mg" id="pc"></div><button class="bt" id="rs">▶ كمّل</button><button class="bt g" id="ps">⚙️ Settings</button><button class="bt g" id="ph">🎮 التحكم</button><button class="bt g" id="addg">➕ ادعي صاحبك</button><button class="bt g" id="lv">🚪 اخرج من السيرفر</button></div>
 </div><div id="rot">📱↻<br>لف الموبايل بالعرض</div><div id="ov"><h1>🎬 Faris Cinema</h1><p>اشترِ تذكرة من الشباك، هات فشار من البوفيه، ادخل القاعة واقعد على كرسي وتفرج. إعلانات بتظهر في أول الفيلم وكل ١٠ دقايق.</p>
 <p>الموبايل (بالعرض): عصا الحركة شمال، اسحب على الشاشة للنظر، زر «تفاعل» و«كُل». الكمبيوتر: WASD + الماوس، E للتفاعل، F للأكل.</p><style>#mp{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;max-width:380px}#mp button{padding:8px 14px;border:1px solid var(--ac);background:none;color:var(--ac);border-radius:8px;font-size:15px}#mp input{width:110px;padding:8px;border-radius:8px;border:1px solid #888;background:#000;color:#fff;font-size:16px;text-align:center;text-transform:uppercase}#mm{width:100%;font-size:14px;min-height:20px;color:#9fd}</style><div id="mp"><button id="mk">👥 اعمل غرفة</button><input id="cd" placeholder="كود الغرفة" maxlength="8" dir="ltr" autocomplete="off"><button id="jn">ادخل</button><div id="mm"></div></div><button id="go">ابدأ</button></div>
+<script>
+/* Faris Cinema realtime multiplayer transport */
+(()=>{
+ const BASE='wss://faris-cinema-online.farisyasser022.workers.dev';
+ class FCConnection{
+  constructor(path){
+   this.id='';this.map=new Map();this.listeners=new Set();this.ws=new WebSocket(BASE+path);
+   this.readyPromise=new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(new Error('انتهت مهلة الاتصال بالسيرفر')),12000);
+    this.ws.addEventListener('message',ev=>{
+     let m;try{m=JSON.parse(ev.data)}catch(_){return}
+     if(m.t==='welcome'){
+      clearTimeout(timer);this.id=m.id||'';
+      for(const p of (m.peers||[]))this.map.set(p.id,{peer:p.id,isMe:false,kind:'viewer',presence:p.presence||{}});
+      this.notify();resolve(this);
+     }else if(m.t==='join'){
+      if(m.id&&m.id!==this.id&&!this.map.has(m.id))this.map.set(m.id,{peer:m.id,isMe:false,kind:'viewer',presence:m.presence||{}});
+      this.notify();
+     }else if(m.t==='presence'){
+      if(m.id&&m.id!==this.id){const p=this.map.get(m.id)||{peer:m.id,isMe:false,kind:'viewer',presence:{}};p.presence={...p.presence,...(m.presence||{})};for(const [k,v] of Object.entries(p.presence))if(v===null)delete p.presence[k];this.map.set(m.id,p);this.notify()}
+     }else if(m.t==='leave'){this.map.delete(m.id);this.notify()}
+    });
+    this.ws.addEventListener('open',()=>this.ws.send(JSON.stringify({t:'hello'})));
+    this.ws.addEventListener('error',()=>{clearTimeout(timer);reject(new Error('تعذر الاتصال بالسيرفر'))});
+   });
+  }
+  notify(){for(const fn of this.listeners){try{fn()}catch(_){}}}
+  peers(){const own={peer:this.id,isMe:true,sameTab:true,kind:'viewer',presence:this.ownPresence||{}};return [...this.map.values(),own]}
+  onPeers(fn){this.listeners.add(fn);try{fn()}catch(_){}}
+  presence(patch){this.ownPresence={...(this.ownPresence||{}),...patch};for(const [k,v] of Object.entries(this.ownPresence))if(v===null)delete this.ownPresence[k];if(this.ws.readyState===1)this.ws.send(JSON.stringify({t:'presence',presence:patch}));return Promise.resolve()}
+  connected(){return this.ws.readyState===1}
+  async join(name){await this.readyPromise;const code=String(name).replace(/^cin-/,'').replace(/[^a-z0-9]/gi,'').toLowerCase();const room=new FCConnection('/ws/room/'+encodeURIComponent(code));await room.readyPromise;return room}
+  async leave(){try{this.ws.close(1000,'left')}catch(_){}}
+ }
+ let hubPromise=null;
+ window.claude={use:async kind=>{if(kind!=='room')return null;if(!hubPromise)hubPromise=(async()=>{const h=new FCConnection('/ws/hub');await h.readyPromise;return h})().catch(e=>{hubPromise=null;throw e});return hubPromise}};
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -243,6 +281,7 @@ else{sp(.34,0,.8,0,0xff7fb0,1,1.2,1);sp(.28,0,1.58,0,0xffb3cf);eyes(1.62,-.25,.0
 return g}
 const show=id=>{document.querySelectorAll('.sc').forEach(e=>e.classList.toggle('on',e.id===id));$('mn').style.display='flex';if(id==='s-play')renderSrv()};
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
+$('refreshRooms').onclick=()=>renderSrv();
 function renderSrv(){const l=$('sl');l.textContent='';const s=LOB?LOB.peers().filter(p=>!p.isMe&&p.presence.srv&&p.presence.srv.pub):[];if(!s.length){const d=document.createElement('div');d.textContent=LOB?'مفيش سيرفرات عامة دلوقتي':'الأونلاين مش متاح، تقدر تلعب لوحدك';d.style.opacity=.7;l.appendChild(d);return}
 for(const p of s){const v=p.presence.srv,r=document.createElement('div');r.className='sv';const t=document.createElement('span');t.textContent=String(v.n)+' · '+String(p.presence.nm||'')+' · '+(v.pl|0)+' 👥';const b=document.createElement('button');b.textContent='ادخل';b.onclick=()=>enterSrv(String(v.c),false);r.append(t,b);l.appendChild(r)}}
 async function doSign(){const n=$('nm').value.trim().replace(/\s+/g,' '),m=$('nmm');if(n.length<2){m.textContent='الاسم لازم حرفين على الأقل';return}
@@ -254,6 +293,10 @@ if(dup({t,p:my?my.peer:''})){await LOB.presence({nm:null});m.textContent='الا
 if(!lobSub){lobSub=true;LOB.onPeers(()=>{if($('s-play').classList.contains('on'))renderSrv()})}}catch(e){LOB=null}}
 me.name=n;try{localStorage.setItem('cn',n)}catch(e){}$('nb').disabled=false;m.textContent='';
 $('who').textContent='أنت: '+n+' — '+(me.ch?'🎀 كرزة':'🧔 شفيق')+(LOB?'':' (أوفلاين)');show('s-main');if(PEND){const c=PEND;PEND='';enterSrv(c,false)}}
+$('nh').onclick=async()=>{if(!LOB){$('pm').textContent='جاري الاتصال...';try{LOB=await claude.use('room')}catch(e){$('pm').textContent='تعذر الاتصال بالسيرفر. حدّث الصفحة وحاول تاني.';return}}const code=Math.random().toString(36).slice(2,7);$('sn').value='غرفة '+(me.name||'Faris');$('sv').value='1';show('s-play');await enterSrv(code,true,$('sn').value,true)};
+$('ng').onclick=()=>{show('s-play');renderSrv()};
+$('ns').onclick=()=>{RM=null;rcode='';host=true;srvPub=false;startGame()};
+$('nb2').onclick=()=>show('s-main');
 $('nb').onclick=doSign;try{$('nm').value=localStorage.getItem('cn')||''}catch(e){}
 $('bp').onclick=()=>{$('pm').textContent='';show('s-play')};$('bs').onclick=()=>{backTo='s-main';show('s-set')};$('bh').onclick=()=>{backTo='s-main';show('s-help')};$('bo').onclick=()=>show('s-name');
 $('sb').onclick=()=>show(backTo);$('hb').onclick=()=>show(backTo);$('ps').onclick=()=>{backTo='s-pause';show('s-set')};$('ph').onclick=()=>{backTo='s-pause';show('s-help')};
