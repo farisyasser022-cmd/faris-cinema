@@ -1,0 +1,34 @@
+export class RoomHub {
+ constructor(ctx,env){this.ctx=ctx;this.env=env}
+ peers(except){return this.ctx.getWebSockets().filter(s=>s!==except).map(s=>{const a=s.deserializeAttachment()||{};return{id:a.id,presence:a.presence||{}}}).filter(p=>p.id)}
+ broadcast(m,except){const d=JSON.stringify(m);for(const s of this.ctx.getWebSockets()){if(s===except)continue;try{s.send(d)}catch(_){}}}
+ async fetch(req){
+  if(req.headers.get("Upgrade")?.toLowerCase()!=="websocket")return new Response("WebSocket upgrade required",{status:426});
+  const pair=new WebSocketPair(),client=pair[0],server=pair[1];this.ctx.acceptWebSocket(server);
+  const id=crypto.randomUUID();server.serializeAttachment({id,presence:{}});
+  server.send(JSON.stringify({t:"welcome",id,peers:this.peers(server)}));
+  return new Response(null,{status:101,webSocket:client});
+ }
+ webSocketMessage(ws,raw){
+  let m;try{m=JSON.parse(raw)}catch(_){return}
+  const a=ws.deserializeAttachment()||{id:crypto.randomUUID(),presence:{}};
+  if(m.t==="hello"){this.broadcast({t:"join",id:a.id,presence:a.presence||{}},ws);return}
+  if(m.t==="presence"&&m.presence&&typeof m.presence==="object"){
+   a.presence={...(a.presence||{}),...m.presence};for(const [k,v] of Object.entries(a.presence))if(v===null)delete a.presence[k];
+   ws.serializeAttachment(a);this.broadcast({t:"presence",id:a.id,presence:m.presence},ws);return;
+  }
+  if(m.t==="ping")try{ws.send(JSON.stringify({t:"pong"}))}catch(_){}
+ }
+ webSocketClose(ws){const a=ws.deserializeAttachment()||{};if(a.id)this.broadcast({t:"leave",id:a.id})}
+ webSocketError(ws){this.webSocketClose(ws)}
+}
+export default {async fetch(request,env){
+ const u=new URL(request.url);
+ if(u.pathname==="/health")return Response.json({ok:true,service:"Faris Cinema multiplayer"});
+ if(u.pathname==="/ws/hub"||u.pathname.startsWith("/ws/room/")){
+  if(request.headers.get("Upgrade")?.toLowerCase()!=="websocket")return new Response("Upgrade required",{status:426});
+  const key=u.pathname==="/ws/hub"?"public-directory":"room:"+decodeURIComponent(u.pathname.slice(10)).toLowerCase();
+  return env.ROOMS.get(env.ROOMS.idFromName(key)).fetch(request);
+ }
+ return new Response("Faris Cinema online server is running. Check /health.",{headers:{"content-type":"text/plain; charset=utf-8"}});
+}};
