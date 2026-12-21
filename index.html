@@ -759,6 +759,7 @@ $('gx').onclick=async()=>{try{ISHOSTNET=false;if(GC){try{GC.pc.close()}catch(e){
     this.ws.addEventListener('message',ev=>{
      let m;try{m=JSON.parse(ev.data)}catch(_){return}
      if(m.t==='welcome'){
+      this.id=m.id||'';
       for(const p of (m.peers||[]))if(p.id)this.map.set(p.id,{peer:p.id,isMe:false,kind:'viewer',presence:p.presence||{}});
       if(!settled){settled=true;clearTimeout(timer);resolve(this)}this.notify();
      }else if(m.t==='join'){
