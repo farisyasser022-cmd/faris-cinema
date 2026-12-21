@@ -39,5 +39,6 @@ export default {async fetch(request,env){
   const key=u.pathname==="/ws/hub"?"public-directory":"room:"+decodeURIComponent(u.pathname.slice(9)).toLowerCase();
   return env.ROOMS.get(env.ROOMS.idFromName(key)).fetch(request);
  }
+ if(env.ASSETS)return env.ASSETS.fetch(request);
  return new Response("Faris Cinema online server is running. Check /health.",{headers:{"content-type":"text/plain; charset=utf-8"}});
 }};
