@@ -9,3 +9,8 @@ class_name = "RoomHub"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["RoomHub"]
+
+[assets]
+directory = "."
+binding = "ASSETS"
+run_worker_first = true
