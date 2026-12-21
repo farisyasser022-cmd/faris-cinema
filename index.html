@@ -133,13 +133,15 @@ for(let i=0;i<9;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.05,6,6),ma
 pc.position.set(.3,-.3,-.55);pc.visible=false;C.add(pc);
 // state
 const st={money:200,ticket:false,corn:false,sit:false,hall:false,yaw:0,pitch:0};
+try{const saved=JSON.parse(localStorage.getItem('faris-cinema-ticket-v1')||'null');if(saved){st.ticket=!!saved.ticket;st.open=!!saved.open;st.gate=!!saved.open}}catch(_){}
+function saveTicketState(){try{localStorage.setItem('faris-cinema-ticket-v1',JSON.stringify({ticket:!!st.ticket,open:!!st.open||!!st.gate}))}catch(_){}}
 const keys={};let mv={x:0,y:0};
 function hud(){$('st').textContent='💰 '+st.money+' جنيه  '+(st.ticket?'🎟️ ':'')+(st.corn?'🍿':'')}hud();
 let tt;function toast(t){const e=$('ts');e.textContent=t;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',2200)}
 const d2=(x,z,p)=>Math.hypot(x-p.x,z-p.z);
 function target(){const p=C.position;
 if(st.sit)return{t:'قوم',f:()=>{st.sit=false;C.position.set(C.position.x,1.6,C.position.z+1);L2.intensity=.8;amb.intensity=.55}};
-if(d2(-4.2,-4,p)<2.4&&!st.ticket)return{t:'اشترِ تذكرة حدوتة (٨٠)',f:()=>{if(st.money<80)return toast('فلوسك مش كفاية');st.money-=80;st.ticket=true;toast('الموظف: اتفضل التذكرة 🎟️');hud()}};
+if(d2(-4.2,-4,p)<2.4&&!st.ticket)return{t:'اشترِ تذكرة حدوتة (٨٠)',f:()=>{if(st.money<80)return toast('فلوسك مش كفاية');st.money-=80;st.ticket=true;saveTicketState();toast('الموظف: اتفضل التذكرة 🎟️');hud()}};
 if(d2(4.2,-4,p)<2.4&&!st.corn)return{t:'اشترِ فشار (٤٠)',f:()=>{const cornPrice=window.fcOwned&&window.fcOwned.vip?32:40;if(st.money<cornPrice)return toast('فلوسك مش كفاية');st.money-=cornPrice;st.corn=true;pc.visible=true;toast('البياع: فشار سخن 🍿');hud()}};
 let best=null,bd=1.6;for(const s of seats){const d=d2(s.x,s.z,p);if(d<bd){bd=d;best=s}}
 if(best)return{t:'اقعد',f:()=>{st.sit=true;C.position.set(best.x,1.15,best.z);st.yaw=0;st.pitch=0;L2.intensity=.12;amb.intensity=.1;startFilm()}};
@@ -538,10 +540,10 @@ if(z>-20.6&&z<-19.2){const en=Math.abs(x)<1.3,ex=x>5.4&&x<6.4;if(ex){if(z>=p.z)r
 if(z>-20.6){if(Math.abs(x)>7.6)return false;return topAt(x,z)<=fy+.15}
 if(Math.abs(x)>14.4)return false;return seatTop(x,z)<=fy+.15}
 // ---- interactions ----
-function giveTicket(){st.open=true;toast('السكيورتي: اتفضل، قاعة ١ 🎬');tn(660,.15,.15,'square');setTimeout(()=>tn(880,.2,.15,'square'),160)}
+function giveTicket(){st.open=true;st.gate=true;st.ticket=false;saveTicketState();hud();toast('السكيورتي: اتفضل، قاعة ١ 🎬');tn(660,.15,.15,'square');setTimeout(()=>tn(880,.2,.15,'square'),160)}
 target=function(){const p=C.position;
 if(st.sit)return{t:'قوم',f:()=>{st.sit=false;C.position.set(C.position.x,floorY(C.position.z)+1.6,C.position.z+1)}};
-if(d2(-5.2,-6,p)<2.8&&!st.ticket)return{t:'اشترِ تذكرة حدوتة (٨٠)',f:()=>{if(st.money<80)return toast('فلوسك مش كفاية');st.money-=80;st.ticket=true;toast('الموظف: اتفضل التذكرة 🎟️ (محفوظة معاك)');hud()}};
+if(d2(-5.2,-6,p)<2.8&&!st.ticket)return{t:'اشترِ تذكرة حدوتة (٨٠)',f:()=>{if(st.money<80)return toast('فلوسك مش كفاية');st.money-=80;st.ticket=true;saveTicketState();toast('الموظف: اتفضل التذكرة 🎟️ (محفوظة معاك)');hud()}};
 if(d2(5.0,-7,p)<2.8&&!st.corn)return{t:'اشترِ فشار (٤٠)',f:()=>{const cornPrice=window.fcOwned&&window.fcOwned.vip?32:40;if(st.money<cornPrice)return toast('فلوسك مش كفاية');st.money-=cornPrice;st.corn=true;pc.visible=true;toast('البياع: فشار سخن 🍿');hud()}};
 if(d2(6.3,-14.5,p)<2.3&&!st.drink)return{t:'اشترِ مشروب (٢٥)',f:buyDrink};
 if(!st.open&&d2(-1.3,-18.7,p)<2.8)return st.ticket?{t:'وري التذكرة للسكيورتي 🎟️',f:giveTicket}:{t:'كلّم السكيورتي',f:()=>toast('السكيورتي: محتاج تذكرة الأول 🎟️')};
