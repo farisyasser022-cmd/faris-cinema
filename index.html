@@ -133,7 +133,7 @@ const pc=new THREE.Group();const cup=new THREE.Mesh(new THREE.CylinderGeometry(.
 for(let i=0;i<9;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.05,6,6),mat(0xfff0a0));b.position.set((Math.random()-.5)*.18,.13+Math.random()*.05,(Math.random()-.5)*.18);pc.add(b)}
 pc.position.set(.3,-.3,-.55);pc.visible=false;C.add(pc);
 // state
-const st={money:200,ticket:false,corn:false,sit:false,hall:false,yaw:0,pitch:0};
+const st={money:1000,ticket:false,corn:false,sit:false,hall:false,yaw:0,pitch:0};
 try{const saved=JSON.parse(localStorage.getItem('faris-cinema-ticket-v1')||'null');if(saved){st.ticket=!!saved.ticket;st.open=!!saved.open;st.gate=!!saved.open}}catch(_){}
 function saveTicketState(){try{localStorage.setItem('faris-cinema-ticket-v1',JSON.stringify({ticket:!!st.ticket,open:!!st.open||!!st.gate}))}catch(_){}}
 const keys={};let mv={x:0,y:0};
