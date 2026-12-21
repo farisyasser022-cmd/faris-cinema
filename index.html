@@ -782,4 +782,24 @@ $('gx').onclick=async()=>{try{ISHOSTNET=false;if(GC){try{GC.pc.close()}catch(e){
  window.claude={use:async kind=>{if(kind!=='room')return null;if(!hubPromise)hubPromise=(async()=>{const h=new FCConnection('/ws/hub');await h.readyPromise;return h})().catch(e=>{hubPromise=null;throw e});return hubPromise}};
 })();
 </script>
+<script>
+/* Keep legacy WebRTC invite-code buttons out of the online multiplayer flow. */
+$('bp').onclick=()=>{ $('pm').textContent=''; show('s-play'); renderSrv(); };
+$('nh').onclick=async()=>{
+ const m=$('pm');m.textContent='جاري الاتصال بسيرفر الأونلاين...';
+ try{
+  if(!LOB)LOB=await claude.use('room');
+  const code=Math.random().toString(36).slice(2,7);
+  const name='غرفة '+(me.name||'Faris');
+  $('sn').value=name;$('sv').value='1';
+  await enterSrv(code,true,name,true);
+ }catch(e){m.textContent='تعذر الاتصال: '+(e.message||'حاول تحديث الصفحة');}
+};
+$('ng').onclick=async()=>{show('s-play');try{if(!LOB)LOB=await claude.use('room');renderSrv()}catch(e){$('sl').textContent='تعذر الاتصال بالسيرفر. حدّث الصفحة وحاول تاني.'}};
+$('addg').onclick=()=>{show('s-play');renderSrv()};
+$('ns').onclick=()=>{RM=null;rcode='';host=true;srvPub=false;startGame()};
+$('nb2').onclick=()=>show('s-main');
+$('bc').onclick=()=>{const n=$('sn').value.trim()||('سيرفر '+me.name);enterSrv(Math.random().toString(36).slice(2,7),true,n,$('sv').value==='1')};
+$('bj').onclick=()=>enterSrv($('ck').value,false);
+</script>
 </body></html>
