@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>Faris Cinema</title>
-<meta name="fc-build" content="20261221-2010-film-fullscreen">
+<meta name="fc-build" content="20261221-2335-live-film-fullscreen">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#120a0a">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -451,22 +451,30 @@ await pc.setRemoteDescription({type:'offer',sdp:await unzip(o)});await pc.setLoc
 finally{guestBusy=''}}
 function hostNeed(q){hq=q;guestRTC(q);if(q.vn&&!vid&&!rmt){if(!wt)wt=Date.now();else if(!warned&&Date.now()-wt>25000){warned=1;toast('البث مش واصل. حمّل نفس الملف من 🎞️ '+q.vn);$('ld').style.display='block'}}}
 
-// زر مشاهدة الفيلم بملء الشاشة لكل لاعب بشكل مستقل
+// ملء شاشة نفس عنصر الفيديو المستخدم على شاشة السينما (بدون نسخة منفصلة)
 (function(){
  const b=document.createElement('button');b.id='fcFilmFullscreen';b.className='b';b.type='button';b.textContent='⛶';b.title='ملء شاشة الفيلم';b.setAttribute('aria-label','ملء شاشة الفيلم');
- b.style.cssText='position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;left:auto;pointer-events:auto;z-index:10001;font-size:21px;min-width:42px;border:1px solid var(--ac);color:var(--ac)';
+ b.style.cssText='position:absolute;top:calc(env(safe-area-inset-top,0px) + 52px);left:10px;right:auto;pointer-events:auto;z-index:10001;font-size:21px;min-width:42px;border:1px solid var(--ac);color:var(--ac)';
  $('hud').appendChild(b);
  const layer=document.createElement('div');layer.id='fcFilmView';layer.style.cssText='display:none;position:fixed;inset:0;z-index:100000;background:#000;align-items:center;justify-content:center;touch-action:auto';
- layer.innerHTML='<video playsinline controls style="width:100%;height:100%;object-fit:contain;background:#000"></video><button type="button" aria-label="إغلاق" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;z-index:2;background:#171717dd;color:white;border:1px solid #aaa;border-radius:9px;padding:9px 13px;font-size:18px">✕</button>';
- document.body.appendChild(layer);const out=layer.querySelector('video'),close=layer.querySelector('button');
- function source(){return rmv&&rmv.srcObject?rmv:(vid&&vid.src?vid:null)}
- function hide(){try{out.pause();out.srcObject=null;out.removeAttribute('src');out.load()}catch(_){}layer.style.display='none';if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});}
- function showFilm(){const src=source();if(!src){toast('الفيلم لسه مش شغال أو البث موصلش');return}
- try{if(src.srcObject)out.srcObject=src.srcObject;else out.src=src.currentSrc||src.src;out.muted=false;out.volume=VOL;out.currentTime=Number.isFinite(src.currentTime)?src.currentTime:0;layer.style.display='flex';const p=out.play();if(p&&p.catch)p.catch(()=>toast('اضغط تشغيل من مشغل الفيديو'));if(layer.requestFullscreen)layer.requestFullscreen().catch(()=>{});}catch(e){toast('مش قادر أفتح الفيلم بملء الشاشة')}
+ const close=document.createElement('button');close.type='button';close.textContent='✕';close.setAttribute('aria-label','إغلاق');close.style.cssText='position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;z-index:2;background:#171717dd;color:white;border:1px solid #aaa;border-radius:9px;padding:9px 13px;font-size:18px';
+ layer.appendChild(close);document.body.appendChild(layer);
+ let active=null,parent=null,next=null,oldStyle='',oldControls=false;
+ function source(){return rmv&&rmv.srcObject&&rmv.readyState>=2?rmv:(vid&&vid.src&&vid.readyState>=1?vid:null)}
+ function hide(){if(!active)return;try{if(parent){if(next&&next.parentNode===parent)parent.insertBefore(active,next);else parent.appendChild(active)}active.style.cssText=oldStyle;active.controls=oldControls;}catch(_){}active=null;parent=null;next=null;layer.style.display='none';if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});}
+ function showFilm(){const src=source();if(!src){toast('حمّل الفيلم واستنى لحد ما يظهر على الشاشة الأول');return}
+ try{
+  active=src;parent=src.parentNode;next=src.nextSibling;oldStyle=src.style.cssText;oldControls=src.controls;
+  src.controls=true;src.playsInline=true;src.style.cssText='display:block!important;position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;background:#000;z-index:1';
+  layer.insertBefore(src,close);layer.style.display='flex';
+  // نفس عنصر الفيديو ونفس الـstream: يفضل على نفس اللحظة وحالة التشغيل/الإيقاف.
+  if(layer.requestFullscreen)layer.requestFullscreen().catch(()=>{});
+  if(src.paused)src.play().catch(()=>toast('اضغط تشغيل من مشغل الفيديو'));
+ }catch(e){hide();toast('مش قادر أفتح الفيلم بملء الشاشة')}
  }
  b.addEventListener('click',showFilm);close.addEventListener('click',hide);
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&layer.style.display==='flex')hide()});
- layer.addEventListener('click',e=>{if(e.target===layer)hide()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active)hide()});
+ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&active)hide()});
 })();
 const _ss3=setScr;setScr=function(v){if(rmt){scr.material.map=rmt;rmt.encoding=THREE.sRGBEncoding;scr.material.needsUpdate=true;scr.scale.set(1,1,1)}else _ss3(v)};
 function rv2(){if(rmv&&rmv.paused&&rmv.srcObject)rmv.play().catch(()=>{})}addEventListener('touchend',rv2);addEventListener('click',rv2);
