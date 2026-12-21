@@ -51,7 +51,7 @@ label.r{display:flex;flex-direction:column;width:100%;font-size:15px;gap:6px;ali
 <script>
 /* Faris Cinema realtime multiplayer transport */
 (()=>{
- const BASE='wss://faris-cinema-online.farisyasser022.workers.dev';
+ const BASE='wss://faris-cinema-online.fariscinema.workers.dev';
  class FCConnection{
   constructor(path){
    this.id='';this.map=new Map();this.listeners=new Set();this.ws=new WebSocket(BASE+path);
@@ -719,7 +719,7 @@ $('gx').onclick=async()=>{try{ISHOSTNET=false;if(GC){try{GC.pc.close()}catch(e){
 
 <script id="faris-cloud-multiplayer">
 (()=> {
- const API="https://faris-cinema-online.farisyasser022.workers.dev";
+ const API="https://faris-cinema-online.fariscinema.workers.dev";
  const WS=API.replace(/^https:/,"wss:").replace(/^http:/,"ws:");
  class FarisChannel{
   constructor(kind,room){this.kind=kind;this.room=room;this.id=null;this.me={};this.others={};this.cbs=[];this.ws=null;this.ready=this.connect()}
@@ -754,7 +754,7 @@ $('gx').onclick=async()=>{try{ISHOSTNET=false;if(GC){try{GC.pc.close()}catch(e){
 <script>
 /* FINAL OVERRIDE: use the Cloudflare Durable Objects multiplayer transport */
 (()=>{
- const BASE='wss://faris-cinema-online.farisyasser022.workers.dev';
+ const BASE='wss://faris-cinema-online.fariscinema.workers.dev';
  class FCConnection{
   constructor(path){
    this.id='';this.map=new Map();this.listeners=new Set();this.ownPresence={};this.ws=new WebSocket(BASE+path);
