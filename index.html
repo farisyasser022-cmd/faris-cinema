@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>Faris Cinema</title>
+<meta name="fc-build" content="20261221-1845-auto-refresh">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#120a0a">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -808,5 +809,39 @@ $('ns').onclick=()=>{RM=null;rcode='';host=true;srvPub=false;startGame()};
 $('nb2').onclick=()=>show('s-main');
 $('bc').onclick=()=>{const n=$('sn').value.trim()||('سيرفر '+me.name);enterSrv(Math.random().toString(36).slice(2,7),true,n,$('sv').value==='1')};
 $('bj').onclick=()=>enterSrv($('ck').value,false);
+</script>
+<script id="fc-auto-update">
+(()=>{
+ const marker=document.querySelector('meta[name="fc-build"]');
+ if(!marker)return;
+ const local=marker.content;
+ let candidate='',confirmations=0,checking=false,reloading=false;
+ async function check(){
+  if(checking||reloading||document.visibilityState==='hidden')return;
+  checking=true;
+  try{
+   const u=new URL(location.href);u.searchParams.set('__fc_update_check',Date.now().toString());
+   const res=await fetch(u.href,{cache:'no-store',credentials:'same-origin'});
+   if(!res.ok)throw new Error('update check failed');
+   const html=await res.text();
+   const found=html.match(/<meta\\s+name=["']fc-build["']\\s+content=["']([^"']+)["']/i);
+   if(!found||!found[1]||found[1]===local){candidate='';confirmations=0;return}
+   if(candidate===found[1])confirmations++;else{candidate=found[1];confirmations=1}
+   if(confirmations>=2){
+    reloading=true;
+    try{if(RM)await RM.leave()}catch(_){}
+    try{if(LOB)await LOB.leave()}catch(_){}
+    const notice=document.createElement('div');
+    notice.textContent='🎬 تم تحديث Faris Cinema — جاري إعادة تحميل اللعبة للجميع...';
+    notice.style.cssText='position:fixed;z-index:999999;inset:0;background:#080609ed;color:#f5e9d3;display:grid;place-items:center;text-align:center;padding:24px;font:bold 20px Tahoma';
+    document.body.appendChild(notice);
+    setTimeout(()=>{const next=new URL(location.href);next.searchParams.set('v',found[1]);next.searchParams.delete('__fc_update_check');location.replace(next.href)},1800);
+   }
+  }catch(_){/* keep the current session if update check is temporarily unavailable */}
+  finally{checking=false}
+ }
+ setInterval(check,25000);
+ addEventListener('pageshow',()=>setTimeout(check,1500));
+})();
 </script>
 </body></html>
