@@ -544,7 +544,7 @@ if(Math.abs(x)>14.4)return false;return seatTop(x,z)<=fy+.15}
 function giveTicket(){st.open=true;st.gate=true;st.ticket=false;saveTicketState();hud();toast('السكيورتي: اتفضل، قاعة ١ 🎬');tn(660,.15,.15,'square');setTimeout(()=>tn(880,.2,.15,'square'),160)}
 target=function(){const p=C.position;
 if(st.sit)return{t:'قوم',f:()=>{st.sit=false;C.position.set(C.position.x,floorY(C.position.z)+1.6,C.position.z+1)}};
-if(d2(-5.2,-6,p)<2.8&&!st.ticket)return{t:'اشترِ تذكرة حدوتة (٨٠)',f:()=>{if(st.money<80)return toast('فلوسك مش كفاية');st.money-=80;st.ticket=true;saveTicketState();toast('الموظف: اتفضل التذكرة 🎟️ (محفوظة معاك)');hud()}};
+if(d2(-5.2,-6,p)<2.8&&!st.ticket)return{t:'خد تذكرتك المجانية 🎟️',f:()=>{st.ticket=true;saveTicketState();toast('الموظف: اتفضل التذكرة مجانًا 🎟️');hud()}};
 if(d2(5.0,-7,p)<2.8&&!st.corn)return{t:'اشترِ فشار (٤٠)',f:()=>{const cornPrice=window.fcOwned&&window.fcOwned.vip?32:40;if(st.money<cornPrice)return toast('فلوسك مش كفاية');st.money-=cornPrice;st.corn=true;pc.visible=true;toast('البياع: فشار سخن 🍿');hud()}};
 if(d2(6.3,-14.5,p)<2.3&&!st.drink)return{t:'اشترِ مشروب (٢٥)',f:buyDrink};
 if(!st.open&&d2(-1.3,-18.7,p)<2.8)return st.ticket?{t:'وري التذكرة للسكيورتي 🎟️',f:giveTicket}:{t:'كلّم السكيورتي',f:()=>toast('السكيورتي: محتاج تذكرة الأول 🎟️')};
