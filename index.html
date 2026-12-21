@@ -667,4 +667,38 @@ $('gx').onclick=async()=>{try{ISHOSTNET=false;if(GC){try{GC.pc.close()}catch(e){
 })();
 </script>
 
+<script id="faris-cloud-multiplayer">
+(()=> {
+ const API="https://faris-cinema-online.farisyasser022.workers.dev";
+ const WS=API.replace(/^https:/,"wss:").replace(/^http:/,"ws:");
+ class FarisChannel{
+  constructor(kind,room){this.kind=kind;this.room=room;this.id=null;this.me={};this.others={};this.cbs=[];this.ws=null;this.ready=this.connect()}
+  connect(){return new Promise((resolve,reject)=>{
+   const path=this.kind==="hub"?"/ws/hub":"/ws/room/"+encodeURIComponent(this.room);
+   let ws;try{ws=new WebSocket(WS+path)}catch(e){reject(e);return}this.ws=ws;
+   const timer=setTimeout(()=>{try{ws.close()}catch(_){}reject(new Error("timeout"))},12000);
+   ws.onopen=()=>ws.send(JSON.stringify({t:"hello"}));
+   ws.onerror=()=>{clearTimeout(timer);reject(new Error("network"))};
+   ws.onclose=()=>{clearTimeout(timer);this.fire()};
+   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}
+    if(m.t==="welcome"){clearTimeout(timer);this.id=m.id;this.others={};(m.peers||[]).forEach(p=>{if(p.id!==this.id)this.others[p.id]={...(p.presence||{})}});this.fire();resolve(this)}
+    else if(m.t==="join"||m.t==="presence"){if(m.id!==this.id){const p=this.others[m.id]||(this.others[m.id]={});Object.assign(p,m.presence||{});this.fire()}}
+    else if(m.t==="leave"){delete this.others[m.id];this.fire()}
+   };
+  })}
+  peers(){const a=[{peer:this.id||"self",isMe:true,sameTab:true,kind:"viewer",presence:this.me}];for(const id in this.others)a.push({peer:id,isMe:false,sameTab:false,kind:"viewer",presence:this.others[id]});return a}
+  async presence(p){await this.ready;for(const k in p){if(p[k]==null)delete this.me[k];else this.me[k]=p[k]}if(this.connected())this.ws.send(JSON.stringify({t:"presence",presence:p}));this.fire()}
+  onPeers(fn){this.cbs.push(fn);return()=>{this.cbs=this.cbs.filter(x=>x!==fn)}}
+  fire(){this.cbs.slice().forEach(fn=>{try{fn()}catch(_){}})}
+  connected(){return !!this.ws&&this.ws.readyState===WebSocket.OPEN}
+  async join(name){const room=String(name||"").replace(/^cin-/,"").replace(/[^a-z0-9]/gi,"").slice(0,20);const c=new FarisChannel("room",room);await c.ready;c.heartbeat=setInterval(()=>{if(c.connected())c.ws.send(JSON.stringify({t:"ping"}));else clearInterval(c.heartbeat)},20000);return c}
+  async leave(){if(this.heartbeat)clearInterval(this.heartbeat);if(this.ws)try{this.ws.close(1000,"left")}catch(_){}this.others={};this.fire()}
+ }
+ const hub=new FarisChannel("hub","");
+ hub.heartbeat=setInterval(()=>{if(hub.connected())hub.ws.send(JSON.stringify({t:"ping"}))},20000);
+ window.claude={use:async name=>name==="room"?await hub.ready:null};
+ window.addEventListener("beforeunload",()=>{try{hub.leave()}catch(_){}});
+})();
+</script>
+
 </body></html>
