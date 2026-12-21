@@ -439,7 +439,7 @@ for(const p of ps){const id=p.peer;let c=conns[id];if(c&&!c.ok&&now-c.t>25000){t
 if(!c){if(ftm[id]&&now-ftm[id]<4000)continue;conns[id]=newConn(id);continue}
 const an=p.presence.an;if(an&&c.tag&&p.presence.ao===c.tag&&an!==c.an&&c.pc.signalingState==='have-local-offer'){c.an=an;unzip(an).then(s=>c.pc.setRemoteDescription({type:'answer',sdp:s})).then(()=>{delete offers[id];pushOffers()}).catch(()=>{})}}
 for(const id in conns)if(!ps.some(p=>p.peer===id)){try{conns[id].pc.close()}catch(e){}delete conns[id];delete offers[id];pushOffers()}}
-async function guestRTC(q){const m2=RM&&RM.peers().find(p=>p.isMe&&p.sameTab);if(!m2||!q.of)return;const o=q.of[m2.peer];if(!o||o===lastOf)return;lastOf=o;
+async function guestRTC(q){const m2=RM&&RM.peers().find(p=>p.isMe);if(!m2||!q.of)return;const o=q.of[m2.peer];if(!o||o===lastOf)return;lastOf=o;
 try{if(gc)gc.close();const pc=gc=new RTCPeerConnection(ICE);
 pc.ontrack=e=>{if(!rmv){rmv=document.createElement('video');rmv.playsInline=true;rmv.autoplay=true}rmv.srcObject=e.streams[0];rmv.volume=VOL;rmv.play().catch(()=>{});if(!rmt){rmt=new THREE.VideoTexture(rmv);rmt.minFilter=rmt.magFilter=THREE.LinearFilter;rmt.generateMipmaps=false}setScr(true);toast('الفيلم وصل من صاحب السيرفر 🎬')};
 await pc.setRemoteDescription({type:'offer',sdp:await unzip(o)});await pc.setLocalDescription(await pc.createAnswer());await gathered(pc);const z=await zip(pc.localDescription.sdp);RM.presence({an:z,ao:o.slice(-24)}).catch(()=>{})}catch(e){}}
