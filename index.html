@@ -744,4 +744,42 @@ $('gx').onclick=async()=>{try{ISHOSTNET=false;if(GC){try{GC.pc.close()}catch(e){
 })();
 </script>
 
+<script>
+/* FINAL OVERRIDE: use the Cloudflare Durable Objects multiplayer transport */
+(()=>{
+ const BASE='wss://faris-cinema-online.farisyasser022.workers.dev';
+ class FCConnection{
+  constructor(path){
+   this.id='';this.map=new Map();this.listeners=new Set();this.ownPresence={};this.ws=new WebSocket(BASE+path);
+   this.readyPromise=new Promise((resolve,reject)=>{
+    let settled=false;const timer=setTimeout(()=>{if(!settled){settled=true;reject(new Error('مهلة الاتصال بالسيرفر انتهت'))}},12000);
+    this.ws.addEventListener('message',ev=>{
+     let m;try{m=JSON.parse(ev.data)}catch(_){return}
+     if(m.t==='welcome'){
+      for(const p of (m.peers||[]))if(p.id)this.map.set(p.id,{peer:p.id,isMe:false,kind:'viewer',presence:p.presence||{}});
+      if(!settled){settled=true;clearTimeout(timer);resolve(this)}this.notify();
+     }else if(m.t==='join'){
+      if(m.id&&m.id!==this.id)this.map.set(m.id,{peer:m.id,isMe:false,kind:'viewer',presence:m.presence||{}});
+      this.notify();
+     }else if(m.t==='presence'){
+      if(m.id&&m.id!==this.id){const p=this.map.get(m.id)||{peer:m.id,isMe:false,kind:'viewer',presence:{}};p.presence={...p.presence,...(m.presence||{})};for(const [k,v] of Object.entries(p.presence))if(v===null)delete p.presence[k];this.map.set(m.id,p);this.notify()}
+     }else if(m.t==='leave'){this.map.delete(m.id);this.notify()}
+    });
+    this.ws.addEventListener('open',()=>{try{this.ws.send(JSON.stringify({t:'hello'}))}catch(_){}});
+    this.ws.addEventListener('error',()=>{if(!settled){settled=true;clearTimeout(timer);reject(new Error('فشل الاتصال بسيرفر الأونلاين'))}});
+    this.ws.addEventListener('close',()=>this.notify());
+   });
+  }
+  notify(){for(const fn of this.listeners){try{fn()}catch(_){}}}
+  peers(){return [...this.map.values(),{peer:this.id,isMe:true,sameTab:true,kind:'viewer',presence:this.ownPresence}]}
+  onPeers(fn){this.listeners.add(fn);try{fn()}catch(_){}}
+  presence(patch){this.ownPresence={...this.ownPresence,...patch};for(const [k,v] of Object.entries(this.ownPresence))if(v===null)delete this.ownPresence[k];if(this.ws.readyState===1)this.ws.send(JSON.stringify({t:'presence',presence:patch}));return Promise.resolve()}
+  connected(){return this.ws.readyState===1}
+  async join(name){await this.readyPromise;const code=String(name||'').replace(/^cin-/,'').replace(/[^a-z0-9]/gi,'').toLowerCase();if(!code)throw new Error('كود الغرفة غير صحيح');const c=new FCConnection('/ws/room/'+encodeURIComponent(code));await c.readyPromise;return c}
+  async leave(){try{this.ws.close(1000,'left')}catch(_){}}
+ }
+ let hubPromise=null;
+ window.claude={use:async kind=>{if(kind!=='room')return null;if(!hubPromise)hubPromise=(async()=>{const h=new FCConnection('/ws/hub');await h.readyPromise;return h})().catch(e=>{hubPromise=null;throw e});return hubPromise}};
+})();
+</script>
 </body></html>
