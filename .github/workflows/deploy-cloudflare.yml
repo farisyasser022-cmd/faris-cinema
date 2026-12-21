@@ -7,6 +7,7 @@ on:
       - 'index.html'
       - 'worker.js'
       - 'wrangler.toml'
+      - '.assetsignore'
       - '.github/workflows/deploy-cloudflare.yml'
   workflow_dispatch:
 
