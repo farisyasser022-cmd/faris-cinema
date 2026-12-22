@@ -30,6 +30,17 @@ export class RoomHub {
 export default {async fetch(request,env){
  const u=new URL(request.url);
  if(u.pathname==="/health")return Response.json({ok:true,service:"Faris Cinema multiplayer"});
+ if(u.pathname==="/ice-config"){
+  const iceServers=[
+   {urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]},
+   {urls:["stun:stun.cloudflare.com:3478","stun:stun.cloudflare.com:53"]}
+  ];
+  const turnUrls=(env.TURN_URLS||"").split(",").map(x=>x.trim()).filter(Boolean);
+  if(turnUrls.length&&env.TURN_USERNAME&&env.TURN_CREDENTIAL){
+   iceServers.push({urls:turnUrls,username:env.TURN_USERNAME,credential:env.TURN_CREDENTIAL});
+  }
+  return Response.json({iceServers,turnEnabled:iceServers.length>2},{headers:{"Cache-Control":"no-store"}});
+ }
  if(u.pathname==="/rooms"){
   const id=env.ROOMS.idFromName("public-directory");
   return env.ROOMS.get(id).fetch(new Request("https://internal/list"));
